@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>구글 시트 데이터</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+
+            font-family: Arial, "Noto Sans KR", sans-serif;
+
+            background-color: #f5f7f9;
+            color: #222;
+
+            font-size: 13px;
+        }
+
+        /* 전체 화면 영역 */
+        .container {
+            width: 100%;
+            min-height: 100vh;
+
+            padding: 18px 20px;
+        }
+
+        /* 제목 영역 */
+        .header {
+            margin-bottom: 12px;
+        }
+
+        .header h2 {
+            margin: 0;
+
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .description {
+            margin-top: 5px;
+
+            color: #777;
+            font-size: 12px;
+        }
+
+        /* 표를 감싸는 영역 */
+        .table-wrapper {
+            width: 100%;
+            height: calc(100vh - 100px);
+
+            overflow: auto;
+
+            background-color: white;
+
+            border: 1px solid #dfe3e8;
+            border-radius: 8px;
+
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        /* 테이블 */
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+
+            width: 100%;
+
+            /*
+             * 열이 많을 경우 너무 좁아지는 것을 방지합니다.
+             * 필요하면 1400px → 1600px, 1800px 등으로 변경 가능합니다.
+             */
+            min-width: 1600px;
+
+            table-layout: fixed;
+
+            background-color: white;
+        }
+
+        /* 셀 */
+        td {
+            border-right: 1px solid #e8eaed;
+            border-bottom: 1px solid #e8eaed;
+
+            padding: 6px 8px;
+
+            height: 34px;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            vertical-align: middle;
+
+            background-color: white;
+        }
+
+        /*
+         * 첫 번째 행을 제목 행처럼 표시
+         */
+        tr:first-child td {
+            position: sticky;
+            top: 0;
+
+            z-index: 2;
+
+            background-color: #f1f3f5;
+
+            font-weight: 700;
+            color: #343a40;
+
+            border-bottom: 2px solid #ced4da;
+        }
+
+        /*
+         * 첫 번째 열 고정
+         */
+        td:first-child {
+            position: sticky;
+            left: 0;
+
+            z-index: 1;
+
+            background-color: #fafafa;
+
+            font-weight: 600;
+
+            border-right: 2px solid #dee2e6;
+        }
+
+        /*
+         * 첫 번째 행 + 첫 번째 열이 만나는 셀
+         */
+        tr:first-child td:first-child {
+            z-index: 3;
+
+            background-color: #e9ecef;
+        }
+
+        /*
+         * 짝수 행 배경
+         */
+        tr:nth-child(even) td {
+            background-color: #fcfcfd;
+        }
+
+        tr:nth-child(even) td:first-child {
+            background-color: #f7f8f9;
+        }
+
+        /*
+         * 마우스를 올렸을 때 행 강조
+         */
+        tr:not(:first-child):hover td {
+            background-color: #eef5ff;
+        }
+
+        tr:not(:first-child):hover td:first-child {
+            background-color: #e5f0ff;
+        }
+
+        /*
+         * 데이터가 없을 때
+         */
+        .empty {
+            background-color: white;
+
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+
+            padding: 50px;
+
+            text-align: center;
+
+            color: #777;
+        }
+
+        .empty-icon {
+            margin-bottom: 10px;
+
+            font-size: 32px;
+        }
+
+        /*
+         * 스크롤바
+         */
+        .table-wrapper::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background-color: #c5c9ce;
+
+            border-radius: 10px;
+            border: 2px solid white;
+        }
+
+        .table-wrapper::-webkit-scrollbar-track {
+            background-color: #f5f5f5;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- 상단 제목 -->
+    <div class="header">
+        <h2>구글 스프레드시트 데이터</h2>
+
+        <div class="description">
+            Google Sheets에서 불러온 데이터를 확인할 수 있습니다.
+        </div>
+    </div>
+
+
+    <!-- 데이터가 없을 경우 -->
+    <div
+            class="empty"
+            th:if="${sheetData == null or sheetData.isEmpty()}">
+
+        <div class="empty-icon">📭</div>
+
+        <div>
+            시트에 데이터가 없습니다.
+        </div>
+
+    </div>
+
+
+    <!-- 데이터가 있을 경우 -->
+    <div
+            class="table-wrapper"
+            th:unless="${sheetData == null or sheetData.isEmpty()}">
+
+        <table>
+
+            <tbody>
+
+            <!--
+                sheetData의 모든 행을 반복합니다.
+            -->
+            <tr th:each="row : ${sheetData}">
+
+                <!--
+                    첫 번째 행의 열 개수를 기준으로
+                    모든 행에 동일한 개수의 td를 생성합니다.
+
+                    현재 행에 해당 열 데이터가 없으면
+                    빈 문자열을 출력합니다.
+
+                    이렇게 해야 Google Sheets API가
+                    뒤쪽 빈 셀을 생략해서 반환하더라도
+                    표가 중간에 끊겨 보이지 않습니다.
+                -->
+                <td
+                        th:each="colIndex : ${#numbers.sequence(0, sheetData[0].size() - 1)}"
+
+                        th:text="${row.size() > colIndex ? row[colIndex] : ''}"
+
+                        th:title="${row.size() > colIndex ? row[colIndex] : ''}">
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

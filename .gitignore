@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+## google API Id Info ##
+src/main/resources/client_secret.json
