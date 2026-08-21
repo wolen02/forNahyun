@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Google Drive 파일 검색</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+
+            --background: #f8fafc;
+            --surface: #ffffff;
+
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --text-light: #9ca3af;
+
+            --border: #e5e7eb;
+            --border-dark: #d1d5db;
+
+            --shadow:
+                    0 1px 2px rgba(0, 0, 0, 0.03),
+                    0 4px 14px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            margin: 0;
+
+            font-family:
+                    Pretendard,
+                    "Noto Sans KR",
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    "Segoe UI",
+                    sans-serif;
+
+            background: var(--background);
+            color: var(--text-main);
+        }
+
+        button,
+        input {
+            font-family: inherit;
+        }
+
+
+        /* ========================================
+           상단
+        ======================================== */
+
+        .header {
+            height: 64px;
+
+            display: flex;
+            align-items: center;
+
+            background: rgba(255, 255, 255, 0.92);
+
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 1180px;
+
+            margin: 0 auto;
+            padding: 0 28px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 34px;
+            height: 34px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 9px;
+
+            background: var(--primary);
+
+            color: white;
+        }
+
+        .logo svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .service-name {
+            font-size: 16px;
+            font-weight: 700;
+
+            letter-spacing: -0.3px;
+        }
+
+
+        /* ========================================
+           메인
+        ======================================== */
+
+        .container {
+            width: 100%;
+            max-width: 1180px;
+
+            margin: 0 auto;
+
+            padding: 64px 28px 80px;
+        }
+
+
+        /* ========================================
+           검색 Hero
+        ======================================== */
+
+        .search-section {
+            max-width: 760px;
+
+            margin: 0 auto 52px;
+
+            text-align: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+
+            padding: 6px 11px;
+
+            margin-bottom: 18px;
+
+            border-radius: 20px;
+
+            background: var(--primary-light);
+
+            color: var(--primary);
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .search-section h1 {
+            margin: 0;
+
+            font-size: 36px;
+            line-height: 1.25;
+
+            letter-spacing: -1.3px;
+        }
+
+        .search-description {
+            margin: 14px 0 28px;
+
+            color: var(--text-sub);
+
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+
+        /* ========================================
+           검색창
+        ======================================== */
+
+        .search-form {
+            display: flex;
+
+            padding: 6px;
+
+            background: white;
+
+            border: 1px solid var(--border-dark);
+            border-radius: 15px;
+
+            box-shadow: 0 5px 22px rgba(0, 0, 0, 0.06);
+
+            transition: 0.2s;
+        }
+
+        .search-form:focus-within {
+            border-color: var(--primary);
+
+            box-shadow:
+                    0 0 0 3px rgba(37, 99, 235, 0.10),
+                    0 5px 22px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            margin-left: 16px;
+
+            color: var(--text-light);
+        }
+
+        .search-icon svg {
+            display: block;
+
+            width: 20px;
+            height: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 48px;
+
+            border: none;
+            outline: none;
+
+            padding: 0 14px;
+
+            font-size: 15px;
+
+            color: var(--text-main);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .search-button {
+            min-width: 94px;
+            height: 48px;
+
+            padding: 0 20px;
+
+            border: none;
+            border-radius: 10px;
+
+            background: var(--primary);
+
+            color: white;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: 0.15s;
+        }
+
+        .search-button:hover {
+            background: var(--primary-hover);
+        }
+
+        .search-hint {
+            margin-top: 12px;
+
+            color: var(--text-light);
+
+            font-size: 12px;
+        }
+
+
+        /* ========================================
+           결과 영역
+        ======================================== */
+
+        .result-section {
+            width: 100%;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+
+            margin-bottom: 15px;
+        }
+
+        .result-title-area h2 {
+            margin: 0 0 5px;
+
+            font-size: 18px;
+
+            letter-spacing: -0.4px;
+        }
+
+        .result-description {
+            font-size: 13px;
+
+            color: var(--text-sub);
+        }
+
+        .result-count {
+            color: var(--text-sub);
+
+            font-size: 13px;
+        }
+
+        .result-count strong {
+            color: var(--primary);
+
+            font-weight: 700;
+        }
+
+
+        /* ========================================
+           파일 리스트
+        ======================================== */
+
+        .file-list {
+            overflow: hidden;
+
+            background: var(--surface);
+
+            border: 1px solid var(--border);
+            border-radius: 14px;
+
+            box-shadow: var(--shadow);
+        }
+
+        .file-item {
+            min-height: 76px;
+
+            padding: 14px 18px;
+
+            display: flex;
+            align-items: center;
+
+            border-bottom: 1px solid var(--border);
+
+            transition:
+                    background-color 0.15s,
+                    transform 0.15s;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-item:hover {
+            background: #f9fbff;
+        }
+
+
+        /* 파일 아이콘 */
+
+        .file-icon {
+            flex-shrink: 0;
+
+            width: 42px;
+            height: 42px;
+
+            margin-right: 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 10px;
+
+            background: var(--primary-light);
+
+            color: var(--primary);
+        }
+
+        .file-icon svg {
+            width: 21px;
+            height: 21px;
+        }
+
+
+        /* 파일 정보 */
+
+        .file-info {
+            min-width: 0;
+
+            flex: 1;
+        }
+
+        .file-name {
+            margin-bottom: 6px;
+
+            overflow: hidden;
+
+            color: var(--text-main);
+
+            font-size: 14px;
+            font-weight: 600;
+
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            color: var(--text-light);
+
+            font-size: 12px;
+        }
+
+        .meta-divider {
+            width: 3px;
+            height: 3px;
+
+            border-radius: 50%;
+
+            background: #d1d5db;
+        }
+
+
+        /* 파일 열기 */
+
+        .file-action {
+            margin-left: 20px;
+        }
+
+        .open-button {
+            height: 36px;
+
+            padding: 0 14px;
+
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            background: white;
+
+            color: #374151;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            text-decoration: none;
+
+            transition: 0.15s;
+        }
+
+        .open-button:hover {
+            border-color: #bfdbfe;
+
+            background: var(--primary-light);
+
+            color: var(--primary);
+        }
+
+        .open-button svg {
+            width: 14px;
+            height: 14px;
+        }
+
+
+        /* ========================================
+           최초 접속 상태
+        ======================================== */
+
+        .initial-state {
+            max-width: 520px;
+
+            margin: 100px auto 0;
+
+            text-align: center;
+
+            color: var(--text-sub);
+        }
+
+        .state-icon {
+            width: 58px;
+            height: 58px;
+
+            margin: 0 auto 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 16px;
+
+            background: white;
+
+            border: 1px solid var(--border);
+
+            color: var(--text-light);
+
+            box-shadow: var(--shadow);
+        }
+
+        .state-icon svg {
+            width: 27px;
+            height: 27px;
+        }
+
+        .initial-state h3,
+        .empty-state h3 {
+            margin: 0 0 8px;
+
+            color: #374151;
+
+            font-size: 16px;
+        }
+
+        .initial-state p,
+        .empty-state p {
+            margin: 0;
+
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+
+        /* ========================================
+           검색 결과 없음
+        ======================================== */
+
+        .empty-state {
+            padding: 80px 20px;
+
+            text-align: center;
+
+            background: white;
+
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+
+        /* ========================================
+           반응형
+        ======================================== */
+
+        @media (max-width: 768px) {
+
+            .container {
+                padding:
+                        42px 18px
+                        60px;
+            }
+
+            .header-inner {
+                padding: 0 18px;
+            }
+
+            .search-section h1 {
+                font-size: 28px;
+            }
+
+            .search-description {
+                font-size: 14px;
+            }
+
+            .search-form {
+                border-radius: 12px;
+            }
+
+            .search-button {
+                min-width: 72px;
+
+                padding: 0 14px;
+            }
+
+            .result-header {
+                align-items: flex-start;
+
+                flex-direction: column;
+
+                gap: 8px;
+            }
+
+            .file-item {
+                padding: 14px;
+            }
+
+            .file-meta {
+                flex-wrap: wrap;
+            }
+
+            .file-action {
+                margin-left: 10px;
+            }
+
+            .open-button span {
+                display: none;
+            }
+
+            .open-button {
+                width: 36px;
+
+                padding: 0;
+
+                justify-content: center;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ==========================================
+     HEADER
+=========================================== -->
+
+<header class="header">
+
+    <div class="header-inner">
+
+        <div class="logo">
+
+            <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                <path d="M4 4h6l2 2h8v14H4z"/>
+
+            </svg>
+
+        </div>
+
+        <div class="service-name">
+            Drive Finder
+        </div>
+
+    </div>
+
+</header>
+
+
+
+<!-- ==========================================
+     MAIN
+=========================================== -->
+
+<main class="container">
+
+
+    <!-- ======================================
+         검색 영역
+    ======================================= -->
+
+    <section class="search-section">
+
+        <div class="eyebrow">
+            GOOGLE DRIVE SEARCH
+        </div>
+
+        <h1>
+            필요한 파일을 빠르게 찾아보세요
+        </h1>
+
+        <p class="search-description">
+            파일명을 입력하면 Google Drive에서
+            이름과 일치하거나 관련된 파일을 검색합니다.
+        </p>
+
+
+        <!--
+            백엔드 연결 지점
+
+            GET /search?keyword=검색어
+
+            Spring Controller 예시:
+            @GetMapping("/search")
+        -->
+
+        <form
+                class="search-form"
+                method="get"
+                th:action="@{/search}"
+                action="/search">
+
+            <div class="search-input-wrapper">
+
+                <div class="search-icon">
+
+                    <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                        <circle
+                                cx="11"
+                                cy="11"
+                                r="7"/>
+
+                        <path d="m20 20-4-4"/>
+
+                    </svg>
+
+                </div>
+
+
+                <!--
+                    Controller에서 keyword를 넘겨주면
+                    검색 후에도 검색어가 유지됩니다.
+                -->
+
+                <input
+                        class="search-input"
+
+                        type="text"
+
+                        name="keyword"
+
+                        th:value="${keyword}"
+
+                        placeholder="검색할 파일명을 입력하세요."
+
+                        autocomplete="off"
+
+                        required>
+
+            </div>
+
+
+            <button
+                    class="search-button"
+                    type="submit">
+
+                검색
+
+            </button>
+
+        </form>
+
+
+        <div class="search-hint">
+            파일명의 일부만 입력해도 검색할 수 있습니다.
+        </div>
+
+    </section>
+
+
+
+    <!-- ======================================
+         최초 접속 화면
+
+         keyword가 없는 경우
+    ======================================= -->
+
+    <section
+            class="initial-state"
+
+            th:if="${keyword == null or #strings.isEmpty(keyword)}">
+
+        <div class="state-icon">
+
+            <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7">
+
+                <path d="M4 4h6l2 2h8v14H4z"/>
+
+                <circle
+                        cx="12"
+                        cy="13"
+                        r="3"/>
+
+                <path d="m14.5 15.5 2 2"/>
+
+            </svg>
+
+        </div>
+
+        <h3>
+            파일을 검색해보세요
+        </h3>
+
+        <p>
+            위 검색창에 파일 이름을 입력하면<br>
+            Google Drive에서 검색된 파일이 여기에 표시됩니다.
+        </p>
+
+    </section>
+
+
+
+    <!-- ======================================
+         검색 후 결과 영역
+    ======================================= -->
+
+    <section
+            class="result-section"
+
+            th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+
+
+        <!-- 결과가 있는 경우 -->
+
+        <div
+                th:if="${driveFiles != null and !driveFiles.isEmpty()}">
+
+
+            <!-- 결과 Header -->
+
+            <div class="result-header">
+
+                <div class="result-title-area">
+
+                    <h2>
+                        검색 결과
+                    </h2>
+
+                    <div class="result-description">
+
+                        '<strong
+                            th:text="${keyword}">
+                        검색어
+                    </strong>'
+
+                        와 관련된 파일입니다.
+
+                    </div>
+
+                </div>
+
+
+                <div class="result-count">
+
+                    총
+
+                    <strong
+                            th:text="${driveFiles.size()}">
+                        0
+                    </strong>
+
+                    개의 파일
+
+                </div>
+
+            </div>
+
+
+
+            <!-- 파일 리스트 -->
+
+            <div class="file-list">
+
+
+                <!--
+                    driveFiles를 반복합니다.
+
+                    필요한 데이터 구조
+
+                    file.name
+                    file.mimeType
+                    file.modifiedTime
+                    file.webViewLink
+                -->
+
+                <div
+                        class="file-item"
+
+                        th:each="file : ${driveFiles}">
+
+
+                    <!-- 파일 아이콘 -->
+
+                    <div class="file-icon">
+
+                        <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+
+                            <path
+                                    d="M6 2h8l4 4v16H6z"/>
+
+                            <path
+                                    d="M14 2v5h5"/>
+
+                        </svg>
+
+                    </div>
+
+
+
+                    <!-- 파일 정보 -->
+
+                    <div class="file-info">
+
+
+                        <!-- 파일명 -->
+
+                        <div
+                                class="file-name"
+
+                                th:text="${file.name}"
+
+                                th:title="${file.name}">
+
+                            example-file.pdf
+
+                        </div>
+
+
+                        <!-- 부가정보 -->
+
+                        <div class="file-meta">
+
+
+                            <!-- MIME TYPE -->
+
+                            <span
+                                    th:text="${file.mimeType}">
+
+                                application/pdf
+
+                            </span>
+
+
+                            <span class="meta-divider"></span>
+
+
+                            <!-- 수정 날짜 -->
+
+                            <span
+                                    th:text="${file.modifiedTime}">
+
+                                2026-08-21
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- 파일 열기 -->
+
+                    <div class="file-action">
+
+                        <a
+                                class="open-button"
+
+                                th:href="${file.webViewLink}"
+
+                                href="#"
+
+                                target="_blank"
+
+                                rel="noopener noreferrer">
+
+
+                            <span>
+                                열기
+                            </span>
+
+
+                            <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2">
+
+                                <path
+                                        d="M14 5h5v5"/>
+
+                                <path
+                                        d="M10 14 19 5"/>
+
+                                <path
+                                        d="M19 13v6H5V5h6"/>
+
+                            </svg>
+
+                        </a>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ==================================
+             검색 결과 없음
+        =================================== -->
+
+        <div
+                class="empty-state"
+
+                th:if="${driveFiles == null or driveFiles.isEmpty()}">
+
+
+            <div class="state-icon">
+
+                <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7">
+
+                    <circle
+                            cx="11"
+                            cy="11"
+                            r="7"/>
+
+                    <path
+                            d="m20 20-4-4"/>
+
+                </svg>
+
+            </div>
+
+
+            <h3>
+                검색 결과가 없습니다
+            </h3>
+
+
+            <p>
+
+                '<strong
+                    th:text="${keyword}">
+                검색어
+            </strong>'
+
+                와 일치하는 파일을 찾지 못했습니다.<br>
+
+                파일명의 일부만 입력해서 다시 검색해보세요.
+
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+</body>
+</html>

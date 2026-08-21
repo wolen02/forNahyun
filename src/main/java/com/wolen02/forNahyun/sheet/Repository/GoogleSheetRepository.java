@@ -1,17 +1,16 @@
-package com.wolen02.forNahyun.sheet;
+package com.wolen02.forNahyun.sheet.Repository;
 
 import com.google.api.client.auth.oauth2.Credential;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.ValueRange;
-import com.wolen02.forNahyun.test.GoogleAuthService;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public class GoogleSheetRepository implements SheetRepository{
+public class GoogleSheetRepository implements SheetRepository {
 
     //    GET https://sheets.googleapis.com/v4/spreadsheets/{spreadsheetId}
     private String SPREADSHEET_ID = "14xZIiiU-dUh1ALs6PiVvwMebnABC-EvNmUwLr0Di_hw";

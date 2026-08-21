@@ -1,9 +1,7 @@
-package com.wolen02.forNahyun.sheet;
+package com.wolen02.forNahyun.sheet.Service;
 
 import com.google.api.client.auth.oauth2.Credential;
-import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
-import com.google.api.client.json.gson.GsonFactory;
-import com.google.api.services.sheets.v4.Sheets;
+import com.wolen02.forNahyun.sheet.Repository.SheetRepository;
 import com.wolen02.forNahyun.test.GoogleAuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,7 +9,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class SheetServiceImpl implements SheetService{
+public class SheetServiceImpl implements SheetService {
 
     // 구글 인증
     private final GoogleAuthService googleAuthService;
